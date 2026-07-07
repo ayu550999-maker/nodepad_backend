@@ -1,0 +1,55 @@
+package com.example.notepad.controller;
+
+import com.example.notepad.dto.NoteRequest;
+import com.example.notepad.dto.NoteResponse;
+import com.example.notepad.security.CurrentUser;
+import com.example.notepad.service.NoteService;
+import jakarta.validation.Valid;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/notes")
+public class NoteController {
+    private final NoteService noteService;
+
+    public NoteController(NoteService noteService) {
+        this.noteService = noteService;
+    }
+
+    @GetMapping
+    public List<NoteResponse> list(@AuthenticationPrincipal CurrentUser user) {
+        return noteService.list(user.id());
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public NoteResponse create(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody NoteRequest request) {
+        return noteService.create(user.id(), request);
+    }
+
+    @PutMapping("/{id}")
+    public NoteResponse update(
+            @AuthenticationPrincipal CurrentUser user,
+            @PathVariable Long id,
+            @Valid @RequestBody NoteRequest request
+    ) {
+        return noteService.update(user.id(), id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
+        noteService.delete(user.id(), id);
+    }
+}
