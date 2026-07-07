@@ -27,17 +27,35 @@ public class NoteController {
         this.noteService = noteService;
     }
 
+    /**
+     * List all notes
+     * @param user
+     * @return
+     */
     @GetMapping
     public List<NoteResponse> list(@AuthenticationPrincipal CurrentUser user) {
         return noteService.list(user.id());
     }
 
+    /**
+     * Create a new note
+     * @param user
+     * @param request
+     * @return
+     */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public NoteResponse create(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody NoteRequest request) {
         return noteService.create(user.id(), request);
     }
 
+    /**
+     * Update a note
+     * @param user
+     * @param id
+     * @param request
+     * @return
+     */
     @PutMapping("/{id}")
     public NoteResponse update(
             @AuthenticationPrincipal CurrentUser user,
@@ -47,6 +65,11 @@ public class NoteController {
         return noteService.update(user.id(), id, request);
     }
 
+    /**
+     * Delete a note
+     * @param user
+     * @param id
+     */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
