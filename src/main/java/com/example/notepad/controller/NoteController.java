@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -33,8 +34,15 @@ public class NoteController {
      * @return
      */
     @GetMapping
-    public List<NoteResponse> list(@AuthenticationPrincipal CurrentUser user) {
-        return noteService.list(user.id());
+    public List<NoteResponse> list(
+            @AuthenticationPrincipal CurrentUser user,
+            @RequestParam(required = false, defaultValue = "active") String status,
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) String category,
+            @RequestParam(required = false) String tag,
+            @RequestParam(required = false) Boolean favorite
+    ) {
+        return noteService.list(user.id(), status, query, category, tag, favorite);
     }
 
     /**
@@ -74,5 +82,16 @@ public class NoteController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
         noteService.delete(user.id(), id);
+    }
+
+    @PostMapping("/{id}/restore")
+    public NoteResponse restore(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
+        return noteService.restore(user.id(), id);
+    }
+
+    @DeleteMapping("/{id}/permanent")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletePermanently(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
+        noteService.deletePermanently(user.id(), id);
     }
 }

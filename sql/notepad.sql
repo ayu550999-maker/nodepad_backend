@@ -18,10 +18,16 @@ CREATE TABLE IF NOT EXISTS notes (
   user_id BIGINT NOT NULL,
   title VARCHAR(120) NOT NULL,
   content TEXT NOT NULL,
+  category VARCHAR(60) NULL,
+  tags TEXT NULL,
+  favorite BOOLEAN NOT NULL DEFAULT FALSE,
+  deleted_at DATETIME NULL,
   created_at DATETIME NOT NULL,
   updated_at DATETIME NOT NULL,
   PRIMARY KEY (id),
   KEY idx_notes_user_id (user_id),
+  KEY idx_notes_deleted_at (deleted_at),
+  KEY idx_notes_favorite (favorite),
   CONSTRAINT fk_notes_user
     FOREIGN KEY (user_id)
     REFERENCES users (id)

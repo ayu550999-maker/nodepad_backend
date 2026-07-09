@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -59,14 +60,55 @@ class NotepadApplicationTests {
         mockMvc.perform(put("/api/notes/{id}", noteId)
                         .header("Authorization", bearer(token))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(json(Map.of("title", "更新后的记录", "content", "继续完善记事本。"))))
+                        .content(json(Map.of(
+                                "title", "更新后的记录",
+                                "content", "继续完善记事本。",
+                                "category", "学习",
+                                "tags", List.of("Java", "Vue"),
+                                "favorite", true
+                        ))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.title").value("更新后的记录"));
+                .andExpect(jsonPath("$.title").value("更新后的记录"))
+                .andExpect(jsonPath("$.category").value("学习"))
+                .andExpect(jsonPath("$.tags", hasSize(2)))
+                .andExpect(jsonPath("$.favorite").value(true));
+
+        mockMvc.perform(get("/api/notes")
+                        .header("Authorization", bearer(token))
+                        .param("favorite", "true")
+                        .param("tag", "Vue")
+                        .param("query", "Java"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].category").value("学习"));
 
         mockMvc.perform(delete("/api/notes/{id}", noteId).header("Authorization", bearer(token)))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/notes").header("Authorization", bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+
+        mockMvc.perform(get("/api/notes")
+                        .header("Authorization", bearer(token))
+                        .param("status", "trash"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].deletedAt").exists());
+
+        mockMvc.perform(post("/api/notes/{id}/restore", noteId).header("Authorization", bearer(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.deletedAt").isEmpty());
+
+        mockMvc.perform(delete("/api/notes/{id}", noteId).header("Authorization", bearer(token)))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(delete("/api/notes/{id}/permanent", noteId).header("Authorization", bearer(token)))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/api/notes")
+                        .header("Authorization", bearer(token))
+                        .param("status", "trash"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
     }
