@@ -28,11 +28,7 @@ public class NoteController {
         this.noteService = noteService;
     }
 
-    /**
-     * List all notes
-     * @param user
-     * @return
-     */
+    /** 根据状态、关键词、分类、标签和收藏条件查询当前用户的笔记。 */
     @GetMapping
     public List<NoteResponse> list(
             @AuthenticationPrincipal CurrentUser user,
@@ -45,25 +41,14 @@ public class NoteController {
         return noteService.list(user.id(), status, query, category, tag, favorite);
     }
 
-    /**
-     * Create a new note
-     * @param user
-     * @param request
-     * @return
-     */
+    /** 创建一篇归属于当前用户的新笔记。 */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public NoteResponse create(@AuthenticationPrincipal CurrentUser user, @Valid @RequestBody NoteRequest request) {
         return noteService.create(user.id(), request);
     }
 
-    /**
-     * Update a note
-     * @param user
-     * @param id
-     * @param request
-     * @return
-     */
+    /** 更新当前用户拥有的笔记。 */
     @PutMapping("/{id}")
     public NoteResponse update(
             @AuthenticationPrincipal CurrentUser user,
@@ -73,11 +58,7 @@ public class NoteController {
         return noteService.update(user.id(), id, request);
     }
 
-    /**
-     * Delete a note
-     * @param user
-     * @param id
-     */
+    /** 软删除笔记，将其移动到回收站。 */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
@@ -85,11 +66,13 @@ public class NoteController {
     }
 
     @PostMapping("/{id}/restore")
+    /** 从回收站恢复笔记。 */
     public NoteResponse restore(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
         return noteService.restore(user.id(), id);
     }
 
     @DeleteMapping("/{id}/permanent")
+    /** 永久删除笔记。 */
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePermanently(@AuthenticationPrincipal CurrentUser user, @PathVariable Long id) {
         noteService.deletePermanently(user.id(), id);

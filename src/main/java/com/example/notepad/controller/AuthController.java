@@ -18,21 +18,13 @@ public class AuthController {
         this.authService = authService;
     }
 
-    /**
-     *  register
-     * @param request
-     * @return
-     */
+    /** 注册账号并返回可立即使用的登录会话。 */
     @PostMapping("/register")
     public AuthResponse register(@Valid @RequestBody AuthRequest request) {
         return authService.register(request);
     }
 
-    /**
-     * login
-     * @param request
-     * @return
-     */
+    /** 校验账号密码并签发 JWT。 */
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody AuthRequest request) {
         return authService.login(request);

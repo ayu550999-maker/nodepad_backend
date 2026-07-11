@@ -30,6 +30,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain
     ) throws ServletException, IOException {
+        // 从 Bearer Token 解析用户；无效令牌不抛出异常，交由后续鉴权规则返回 401。
         String authorization = request.getHeader("Authorization");
         if (authorization != null
                 && authorization.startsWith("Bearer ")
@@ -47,6 +48,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     private void authenticate(AppUser user, HttpServletRequest request) {
+        // 将数据库用户转换为轻量的 CurrentUser 主体并写入安全上下文。
         CurrentUser principal = new CurrentUser(user.getId(), user.getUsername());
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(principal, null, List.of());

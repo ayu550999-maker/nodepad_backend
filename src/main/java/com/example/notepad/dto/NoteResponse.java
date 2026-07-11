@@ -17,6 +17,7 @@ public record NoteResponse(
         LocalDateTime updatedAt
 ) {
     public static NoteResponse from(Note note) {
+        // 将数据库实体转换为接口响应，避免直接暴露实体对象。
         return new NoteResponse(
                 note.getId(),
                 note.getTitle(),
@@ -31,6 +32,7 @@ public record NoteResponse(
     }
 
     private static List<String> parseTags(String tags) {
+        // 将数据库的逗号分隔标签转为前端更易使用的列表。
         if (tags == null || tags.isBlank()) {
             return List.of();
         }

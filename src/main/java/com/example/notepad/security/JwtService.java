@@ -24,6 +24,7 @@ public class JwtService {
     }
 
     public String createToken(AppUser user) {
+        // 将用户 ID 写入签名 JWT，并附加配置的过期时间。
         Date now = new Date();
         Date expiresAt = new Date(now.getTime() + expirationMs);
         return Jwts.builder()
@@ -36,6 +37,7 @@ public class JwtService {
     }
 
     public Long parseUserId(String token) {
+        // 验签并读取 userId；令牌损坏或过期会由 JJWT 抛出异常。
         Claims claims = Jwts.parser()
                 .verifyWith(key)
                 .build()

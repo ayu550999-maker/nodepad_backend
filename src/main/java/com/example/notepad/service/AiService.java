@@ -54,6 +54,7 @@ public class AiService {
     }
 
     public AiResponse imageToDocument(MultipartFile image) {
+        // 在调用视觉模型前校验文件大小与格式，避免无效大文件占用模型资源。
         if (image == null || image.isEmpty()) {
             throw new IllegalArgumentException("请上传图片");
         }
@@ -89,6 +90,7 @@ public class AiService {
     }
 
     public AiResponse chat(Long userId, AiChatRequest request) {
+        // 读取当前用户全部活动笔记，按问题相关度挑选上下文后发给文本模型。
         List<Note> notes = noteRepository.findByUserIdOrderByUpdatedAtDesc(userId).stream()
                 .filter(note -> note.getDeletedAt() == null)
                 .sorted(Comparator.comparing(Note::getUpdatedAt).reversed())
@@ -129,6 +131,7 @@ public class AiService {
     }
 
     private String buildCurrentDraft(AiChatRequest request) {
+        // 当前编辑区尚未保存时，把草稿作为知识库问答的补充资料。
         String title = safeText(request.currentTitle());
         String content = safeText(request.currentContent());
         if (title.isBlank() && content.isBlank()) {
@@ -138,10 +141,12 @@ public class AiService {
     }
 
     private String generate(String prompt) {
+        // 文本问答使用默认文本模型，不附带图片。
         return generate(prompt, model, List.of());
     }
 
     private String generate(String prompt, String selectedModel, List<String> images) {
+        // 统一调用 Ollama Generate API，并将连接、模型和图片解析错误转换为业务提示。
         try {
             Map<String, Object> body = Map.of(
                     "model", selectedModel,
@@ -178,6 +183,7 @@ public class AiService {
     }
 
     private KnowledgeContext buildKnowledgeContext(List<Note> notes, String question) {
+        // 先按相关度排序，再限制笔记数量与总长度，防止超出模型上下文窗口。
         List<Note> rankedNotes = new ArrayList<>(notes);
         rankedNotes.sort(
                 Comparator.comparingInt((Note note) -> knowledgeRelevance(note, question))
@@ -213,6 +219,7 @@ public class AiService {
     }
 
     private int knowledgeRelevance(Note note, String question) {
+        // 用标题、分类、标签和正文的关键词命中次数计算轻量相关度分数。
         String normalizedQuestion = safeText(question).toLowerCase(Locale.ROOT);
         if (normalizedQuestion.isBlank()) {
             return 0;
@@ -233,6 +240,7 @@ public class AiService {
     }
 
     private String buildChatHistory(List<AiChatMessage> history) {
+        // 只保留最近少量对话，既维持上下文又避免挤占知识库内容。
         if (history == null || history.isEmpty()) {
             return "";
         }
@@ -249,6 +257,7 @@ public class AiService {
     }
 
     private String truncate(String value, int maxLength) {
+        // 超长文本截断并保留提示，避免调用模型时超过上下文限制。
         String text = safeText(value);
         if (text.length() <= maxLength) {
             return text;
@@ -257,6 +266,7 @@ public class AiService {
     }
 
     private String safeText(String value) {
+        // 所有进入提示词的文本先处理 null 和首尾空白。
         return value == null ? "" : value.trim();
     }
 

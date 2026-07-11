@@ -27,6 +27,7 @@ public class AppUser {
 
     @PrePersist
     void onCreate() {
+        // 新建用户时由实体层自动填充创建时间。
         createdAt = LocalDateTime.now();
     }
 

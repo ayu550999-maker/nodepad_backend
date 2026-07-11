@@ -50,6 +50,7 @@ public class Note {
 
     @PrePersist
     void onCreate() {
+        // 首次保存时同时写入创建和更新时间。
         LocalDateTime now = LocalDateTime.now();
         createdAt = now;
         updatedAt = now;
@@ -57,6 +58,7 @@ public class Note {
 
     @PreUpdate
     void onUpdate() {
+        // 每次更新笔记时自动刷新更新时间。
         updatedAt = LocalDateTime.now();
     }
 

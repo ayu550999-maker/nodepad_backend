@@ -23,6 +23,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(AuthRequest request) {
+        // 用户名唯一校验后加密密码，再创建账号。
         String username = request.username().trim();
         if (userRepository.existsByUsername(username)) {
             throw new IllegalArgumentException("用户名已存在");
@@ -36,6 +37,7 @@ public class AuthService {
     }
 
     public AuthResponse login(AuthRequest request) {
+        // 使用 BCrypt 比对密码，故意统一错误文案以避免泄露账号是否存在。
         AppUser user = userRepository.findByUsername(request.username().trim())
                 .orElseThrow(() -> new IllegalArgumentException("用户名或密码错误"));
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
@@ -45,6 +47,7 @@ public class AuthService {
     }
 
     private AuthResponse toResponse(AppUser user) {
+        // 注册和登录共用的会话响应组装逻辑。
         return new AuthResponse(user.getId(), user.getUsername(), jwtService.createToken(user));
     }
 }

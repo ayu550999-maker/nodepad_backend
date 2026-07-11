@@ -23,6 +23,7 @@ public class AiController {
     }
 
     @PostMapping("/chat")
+    // 知识库问答入口：从认证主体中取得当前用户，防止跨用户检索。
     public AiResponse chat(
             @AuthenticationPrincipal CurrentUser user,
             @Valid @RequestBody AiChatRequest request
@@ -31,6 +32,7 @@ public class AiController {
     }
 
     @PostMapping("/image-document")
+    // 图片文档入口：Multipart 参数由 Spring 自动绑定为上传文件。
     public AiResponse imageToDocument(@RequestParam("image") MultipartFile image) {
         return aiService.imageToDocument(image);
     }
