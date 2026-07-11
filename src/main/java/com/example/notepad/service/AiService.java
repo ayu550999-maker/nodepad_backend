@@ -3,6 +3,7 @@ package com.example.notepad.service;
 import com.example.notepad.dto.AiChatMessage;
 import com.example.notepad.dto.AiChatRequest;
 import com.example.notepad.dto.AiResponse;
+import com.example.notepad.dto.AiSource;
 import com.example.notepad.entity.Note;
 import com.example.notepad.repository.NoteRepository;
 import java.io.IOException;
@@ -92,7 +93,8 @@ public class AiService {
                 .filter(note -> note.getDeletedAt() == null)
                 .sorted(Comparator.comparing(Note::getUpdatedAt).reversed())
                 .toList();
-        String context = buildKnowledgeContext(notes, request.message());
+        KnowledgeContext knowledgeContext = buildKnowledgeContext(notes, request.message());
+        String context = knowledgeContext.content();
         String currentDraft = buildCurrentDraft(request);
         String history = buildChatHistory(request.history());
 
@@ -123,7 +125,7 @@ public class AiService {
                 history.isBlank() ? "暂无。" : history,
                 request.message().trim()
         );
-        return new AiResponse(generate(prompt));
+        return new AiResponse(generate(prompt), knowledgeContext.sources());
     }
 
     private String buildCurrentDraft(AiChatRequest request) {
@@ -175,7 +177,7 @@ public class AiService {
         }
     }
 
-    private String buildKnowledgeContext(List<Note> notes, String question) {
+    private KnowledgeContext buildKnowledgeContext(List<Note> notes, String question) {
         List<Note> rankedNotes = new ArrayList<>(notes);
         rankedNotes.sort(
                 Comparator.comparingInt((Note note) -> knowledgeRelevance(note, question))
@@ -183,7 +185,11 @@ public class AiService {
                         .thenComparing(Note::getUpdatedAt, Comparator.reverseOrder())
         );
         StringBuilder builder = new StringBuilder();
+        List<AiSource> sources = new ArrayList<>();
         for (Note note : rankedNotes) {
+            if (knowledgeRelevance(note, question) == 0 || sources.size() >= 3) {
+                continue;
+            }
             String item = """
                     ---
                     标题：%s
@@ -201,8 +207,9 @@ public class AiService {
                 break;
             }
             builder.append(item).append('\n');
+            sources.add(new AiSource(note.getId(), note.getTitle()));
         }
-        return builder.toString();
+        return new KnowledgeContext(builder.toString(), sources);
     }
 
     private int knowledgeRelevance(Note note, String question) {
@@ -254,5 +261,8 @@ public class AiService {
     }
 
     private record OllamaGenerateResponse(String response) {
+    }
+
+    private record KnowledgeContext(String content, List<AiSource> sources) {
     }
 }

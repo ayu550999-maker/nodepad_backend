@@ -1,6 +1,9 @@
 package com.example.notepad.dto;
 
-public record AiResponse(
-        String result
-) {
+import java.util.List;
+
+public record AiResponse(String result, List<AiSource> sources) {
+    public AiResponse(String result) {
+        this(result, List.of());
+    }
 }
