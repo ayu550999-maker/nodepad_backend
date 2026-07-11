@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: notepad
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
   datasource:
     url: "${DB_URL:jdbc:mysql://test-mysql:3306/notepad?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai}"
     username: "${DB_USERNAME:root}"
