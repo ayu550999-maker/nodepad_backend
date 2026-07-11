@@ -1,0 +1,13 @@
+# Maven
+target/
+*.jar
+
+# IDEA
+.idea/
+*.iml
+
+# Logs
+*.log
+
+# Mac
+.DS_Store
