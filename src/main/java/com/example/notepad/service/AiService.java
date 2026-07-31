@@ -101,7 +101,7 @@ public class AiService {
         String history = buildChatHistory(request.history());
 
         String prompt = """
-                你是 Notepad 的中文知识库助手。请基于“用户笔记资料”回答问题。
+                你是 Notepad 的中文知识库助手。请基于“用户笔记资料”回答问题
                 回答规则：
                 1. 检索范围是全部用户笔记，而不是当前正在编辑的笔记。
                 2. “当前未保存草稿”只是在用户尚未点击保存时提供的补充资料，也可以作为回答依据。
